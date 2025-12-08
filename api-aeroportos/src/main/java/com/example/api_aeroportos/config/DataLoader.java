@@ -22,7 +22,7 @@ public class DataLoader implements CommandLineRunner {
     public void run(String... args) throws Exception {
 
         try (BufferedReader br = new BufferedReader(new InputStreamReader(
-                getClass().getResourceAsStream("/airports.csv")))) {
+                getClass().getResourceAsStream("/aeroporto.csv")))) {
 
             String linha;
             br.readLine(); 
