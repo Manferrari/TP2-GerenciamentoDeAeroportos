@@ -31,17 +31,30 @@ public class DataLoader implements CommandLineRunner {
 
                 String[] c = linha.split(",");
 
-                Aeroporto a = new Aeroporto();
-                a.setIdAeroporto(Integer.parseInt(c[0]));
-                a.setNomeAeroporto(c[1]);
-                a.setCodigoIata(c[2]);
-                a.setCidade(c[3]);
-                a.setCodigoPaisIso(PaisIsoUtils.obterIsoPais(c[4]));
-                a.setLatitude(Double.parseDouble(c[5]));
-                a.setLongitude(Double.parseDouble(c[6]));
-                a.setAltitude(Double.parseDouble(c[7]));
+                
+                if (c.length < 8) continue;
 
-                repository.save(a);
+                
+                if (repository.existsByCodigoIata(c[2])) continue;
+
+                Aeroporto a = new Aeroporto();
+
+                try {
+                    a.setIdAeroporto(Long.parseLong(c[0]));
+                    a.setNomeAeroporto(c[1]);
+                    a.setCodigoIata(c[2]);
+                    a.setCidade(c[3]);
+                    a.setCodigoPaisIso(PaisIsoUtils.obterIsoPais(c[4]));
+
+                   
+                    a.setLatitude(c[5].isEmpty() ? null : Double.parseDouble(c[5]));
+                    a.setLongitude(c[6].isEmpty() ? null : Double.parseDouble(c[6]));
+                    a.setAltitude(c[7].isEmpty() ? null : Double.parseDouble(c[7]));
+
+                    repository.save(a);
+                } catch (NumberFormatException ex) {
+                    System.err.println("Erro ao processar linha: " + linha + " - " + ex.getMessage());
+                }
             }
         }
     }
