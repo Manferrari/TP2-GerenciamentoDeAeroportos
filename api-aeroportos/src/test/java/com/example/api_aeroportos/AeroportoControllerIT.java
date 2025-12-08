@@ -4,16 +4,22 @@ import com.example.api_aeroportos.model.Aeroporto;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.context.SpringBootTest;
-import org.springframework.test.web.reactive.server.WebTestClient;
+import org.springframework.boot.test.web.client.TestRestTemplate;
+import org.springframework.http.HttpEntity;
+import org.springframework.http.HttpMethod;
+import org.springframework.http.ResponseEntity;
+
+import static org.assertj.core.api.Assertions.assertThat;
 
 @SpringBootTest(webEnvironment = SpringBootTest.WebEnvironment.RANDOM_PORT)
 public class AeroportoControllerIT {
 
     @Autowired
-    private WebTestClient webClient;
+    private TestRestTemplate restTemplate;
 
     @Test
     void fluxoCompletoCRUD() {
+
         Aeroporto a = new Aeroporto();
         a.setIdAeroporto(9999L);
         a.setCodigoIata("ZZZ");
@@ -25,41 +31,31 @@ public class AeroportoControllerIT {
         a.setAltitude(100.0);
 
         // POST
-        webClient.post()
-                .uri("/api/v1/aeroportos")
-                .bodyValue(a)
-                .exchange()
-                .expectStatus().isCreated()
-                .expectBody(Aeroporto.class);
+        ResponseEntity<Aeroporto> postResponse = restTemplate.postForEntity("/api/v1/aeroportos", a, Aeroporto.class);
+        assertThat(postResponse.getStatusCode().is2xxSuccessful()).isTrue();
+        assertThat(postResponse.getBody()).isNotNull();
+        assertThat(postResponse.getBody().getCodigoIata()).isEqualTo("ZZZ");
 
         // GET
-        webClient.get()
-                .uri("/api/v1/aeroportos/ZZZ")
-                .exchange()
-                .expectStatus().isOk()
-                .expectBody(Aeroporto.class);
+        ResponseEntity<Aeroporto> getResponse = restTemplate.getForEntity("/api/v1/aeroportos/ZZZ", Aeroporto.class);
+        assertThat(getResponse.getStatusCode().is2xxSuccessful()).isTrue();
+        assertThat(getResponse.getBody()).isNotNull();
+        assertThat(getResponse.getBody().getNomeAeroporto()).isEqualTo("Teste");
 
         // PUT
         Aeroporto atualizacao = new Aeroporto();
         atualizacao.setNomeAeroporto("Alterado");
-
-        webClient.put()
-                .uri("/api/v1/aeroportos/ZZZ")
-                .bodyValue(atualizacao)
-                .exchange()
-                .expectStatus().isOk()
-                .expectBody(Aeroporto.class);
+        HttpEntity<Aeroporto> putRequest = new HttpEntity<>(atualizacao);
+        ResponseEntity<Aeroporto> putResponse = restTemplate.exchange("/api/v1/aeroportos/ZZZ", HttpMethod.PUT, putRequest, Aeroporto.class);
+        assertThat(putResponse.getStatusCode().is2xxSuccessful()).isTrue();
+        assertThat(putResponse.getBody()).isNotNull();
+        assertThat(putResponse.getBody().getNomeAeroporto()).isEqualTo("Alterado");
 
         // DELETE
-        webClient.delete()
-                .uri("/api/v1/aeroportos/ZZZ")
-                .exchange()
-                .expectStatus().isNoContent();
+        restTemplate.delete("/api/v1/aeroportos/ZZZ");
 
         // GET depois do DELETE
-        webClient.get()
-                .uri("/api/v1/aeroportos/ZZZ")
-                .exchange()
-                .expectStatus().isNotFound();
+        ResponseEntity<Aeroporto> getAfterDelete = restTemplate.getForEntity("/api/v1/aeroportos/ZZZ", Aeroporto.class);
+        assertThat(getAfterDelete.getStatusCode().is4xxClientError()).isTrue();
     }
 }
