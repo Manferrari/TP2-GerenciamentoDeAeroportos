@@ -18,6 +18,18 @@ public class Aeroporto {
     private Double latitude;
     private Double longitude;
     private Double altitude;
+    public Object getAltitude() {
+        // TODO Auto-generated method stub
+        throw new UnsupportedOperationException("Unimplemented method 'getAltitude'");
+    }
+    public Object getCodigoIata() {
+        // TODO Auto-generated method stub
+        throw new UnsupportedOperationException("Unimplemented method 'getCodigoIata'");
+    }
+    public void setAltitude(Object altitude2) {
+        // TODO Auto-generated method stub
+        throw new UnsupportedOperationException("Unimplemented method 'setAltitude'");
+    }
 
     // Getters e Setters
 }
